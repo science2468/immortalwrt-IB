@@ -74,7 +74,7 @@
    "peers": [
     {
      "address": "2a02:6ea0:e00a:3097::10",
-     "port": 443,
+     "port": 51820,
      "public_key": "MBXy2opbHbpJG1VKo2JjwnSx172hNuDx/Yj6qUT/RBk=",
      "allowed_ips": [
       "0.0.0.0/0",
@@ -102,7 +102,7 @@
    "peers": [
     {
      "address": "138.199.35.115",
-     "port": 443,
+     "port": 51820,
      "public_key": "HFuQSi7dORGzIw9N1x6nBVRze6xQkDN+y/vUJwaFT38=",
      "allowed_ips": [
       "0.0.0.0/0",
@@ -130,7 +130,7 @@
    "peers": [
     {
      "address": "2a02:6ea0:c803:3091::10",
-     "port": 443,
+     "port": 51820,
      "public_key": "HFuQSi7dORGzIw9N1x6nBVRze6xQkDN+y/vUJwaFT38=",
      "allowed_ips": [
       "0.0.0.0/0",
