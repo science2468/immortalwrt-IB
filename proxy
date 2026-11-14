@@ -149,7 +149,7 @@
   },
   {
    "type": "warp",
-   "tag": "cfwarp § 0",
+   "tag": "cfwarp",
    "server": "",
    "noise": {
     "fake_packet": {
