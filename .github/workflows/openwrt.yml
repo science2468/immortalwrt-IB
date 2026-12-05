@@ -27,7 +27,7 @@ jobs:
 
       - name: Clone source code
         run: |
-          git clone https://openwrt.org/openwrt.git
+          git clone https://github.com/openwrt/openwrt.git
           cd openwrt && ./scripts/getver.sh
 
       - name: move config
