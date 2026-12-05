@@ -37,13 +37,21 @@ jobs:
       - name: feeds
         run: |
             cd openwrt && ./scripts/feeds update -a && ./scripts/feeds install -a
-            make defconfig
 
       - name: custom configuration
         run: |
-          sed -i 's/# CONFIG_TARGET_hisilicon is not set/CONFIG_TARGET_hisilicon=y/g' openwrt/.config
-          sed -i 's/# CONFIG_TARGET_hisilicon_luofu_DEVICE_cudy_wr3000-v2 is not set/CONFIG_TARGET_hisilicon_luofu_DEVICE_cudy_wr3000-v2=y/g' openwrt/.config
-          cd openwrt && make defconfig
+          cd openwrt
+          cat >> .config <<'EOF'
+          CONFIG_TARGET_hisilicon=y
+          CONFIG_TARGET_hisilicon_luofu=y
+          CONFIG_TARGET_hisilicon_luofu_DEVICE_cudy_wr3000-v2=y
+          EOF
+          make defconfig
+
+          grep -q '^CONFIG_TARGET_hisilicon=y$' .config
+          grep -q '^CONFIG_TARGET_hisilicon_luofu=y$' .config
+          grep -q '^CONFIG_TARGET_hisilicon_luofu_DEVICE_cudy_wr3000-v2=y$' .config
+          ! grep -q '^CONFIG_TARGET_mediatek_filogic_DEVICE_openwrt_one=y$' .config
 
       - name: Show config
         run: cat openwrt/.config
@@ -54,7 +62,7 @@ jobs:
 
       - name: target/linux prepare
         run: |
-          #cd openwrt && make -j $(nproc) target/linux/{clean,prepare} V=s
+          cd openwrt && make -j $(nproc) target/linux/{clean,prepare} V=s
 
       - name: Build
         run: |
@@ -64,5 +72,5 @@ jobs:
         uses: softprops/action-gh-release@master
         with:
           tag_name: mr3000d-ci
-          files: openwrt/bin/targets/hisilicon/*
+          files: openwrt/bin/targets/hisilicon/luofu/*
           
