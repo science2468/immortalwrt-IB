@@ -28,9 +28,9 @@
 	#address-cells = <1>;
 	#size-cells = <1>;
 
-	model = "CMCC MR3000D-CI (HiSilicon Hi5671Y)";
+	model = "Cudy WR3000 v2.0 (HiSilicon luofu R116)";
 
-	compatible = "cmcc,mr3000d-ci", "hisilicon,luofu-r116", "hisilicon,luofu";
+	compatible = "cudy,wr3000-v2", "hisilicon,luofu-r116", "hisilicon,luofu";
 	interrupt-parent = <&gic>;
 
 	aliases {
