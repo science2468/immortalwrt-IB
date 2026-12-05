@@ -32,7 +32,7 @@ jobs:
 
       - name: move config
         run: |
-          cp -af cmcc-mr3000d-ci-hisilicon/target/linux/ $GITHUB_WORKSPACE/openwrt/target/linux/
+          cp -af cmcc-mr3000d-ci-hisilicon/target/linux/hisilicon openwrt/target/linux/
 
       - name: feeds
         run: |
