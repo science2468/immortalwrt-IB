@@ -1,25 +1,12 @@
-name: Build xg-140g-md for openwrt main
+name: test build cmcc-mr3000d-ci
 on: 
   workflow_dispatch:
 jobs:
   build:
-    name: ${{ matrix.source.tag_prefix }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
 
-    strategy:
-      fail-fast: false
-      matrix:
-        source:
-          - name: openwrt-main
-            url: https://github.com/openwrt/openwrt.git
-            tag_prefix: openwrt-main-xg-140g-md
-            cache_key: openwrt-main
-          - name: immortalwrt-main
-            url: https://github.com/immortalwrt/immortalwrt.git
-            tag_prefix: immortalwrt-main-xg-140g-md
-            cache_key: immortalwrt-main
     steps:
       - name: Checkout Projects
         uses: actions/checkout@v5
@@ -40,78 +27,43 @@ jobs:
 
       - name: Clone source code
         run: |
-          git clone ${{ matrix.source.url }} ${{ matrix.source.name }}
-          cd ${{ matrix.source.name }} && ./scripts/getver.sh
+          git clone https://openwrt.org/openwrt.git
+          cd openwrt && ./scripts/getver.sh
 
       - name: move config
         run: |
-          cp -af xg-140g-md/.config ${{ matrix.source.name }}/
-          
-          cp -af xg-140g-md/99-custom-xg-040g-md ${{ matrix.source.name }}/package/base-files/files/etc/uci-defaults/
-          cp -af xg-140g-md/120-mtd-spinand-fmsh-add-support-for-FM25G01B-FM25G02B.patch ${{ matrix.source.name }}/package/boot/uboot-airoha/patches/
-          cp -af xg-140g-md/121-mtd-spinand-fmsh-fix-FM25G01B-FM25G02B-Quad-IO-read-dummy-cycles.patch ${{ matrix.source.name }}/package/boot/uboot-airoha/patches/
-
-          sed -i 's/dnsmasq/dnsmasq-full/g' ${{ matrix.source.name }}/include/target.mk
+          cp -af cmcc-mr3000d-ci-hisilicon/target/linux/ $GITHUB_WORKSPACE/openwrt/target/linux/
 
       - name: feeds
         run: |
-            cd ${{ matrix.source.name }} && ./scripts/feeds update -a && ./scripts/feeds install -a
+            cd openwrt && ./scripts/feeds update -a && ./scripts/feeds install -a
             make defconfig
 
       - name: custom configuration
         run: |
-          #sed -i 's/CONFIG_LINUX_6_12=y/CONFIG_LINUX_6_18=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_luci is not set/CONFIG_PACKAGE_luci=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_luci-app-package-manager is not set/CONFIG_PACKAGE_luci-app-package-manager=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_luci-light is not set/CONFIG_PACKAGE_luci-light=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_luci-theme-bootstrap is not set/CONFIG_PACKAGE_luci-theme-bootstrap=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_luci-proto-wireguard is not set/CONFIG_PACKAGE_luci-proto-wireguard=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_kmod-wireguard is not set/CONFIG_PACKAGE_kmod-wireguard=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_kmod-tun is not set/CONFIG_PACKAGE_kmod-tun=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_wireguard-tools is not set/CONFIG_PACKAGE_wireguard-tools=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_luci-app-pbr is not set/CONFIG_PACKAGE_luci-app-pbr=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_LUCI_LANG_zh_Hans is not set/CONFIG_LUCI_LANG_zh_Hans=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_default-settings-chn is not set/CONFIG_PACKAGE_default-settings-chn=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_autocore is not set/CONFIG_PACKAGE_autocore=y/g' ${{ matrix.source.name }}/.config
-          sed -i 's/# CONFIG_PACKAGE_cpufreq is not set/CONFIG_PACKAGE_cpufreq=y/g' ${{ matrix.source.name }}/.config
-          cd ${{ matrix.source.name }} && make defconfig
-          
-          mkdir -p files/usr/bin files/etc/init.d files/etc/tunsafe files/etc/usque
-
-          wget -O files/usr/bin/tunsafe https://github.com/lmq8267/tunsafe/releases/download/2025-10-09/tunsafe_aarch64-linux
-          wget https://github.com/Diniboy1123/usque/releases/download/v4.2.0/usque_4.2.0_linux_arm64.zip && unzip -j usque_4.2.0_linux_arm64.zip usque -d files/usr/bin/ && rm -f usque_4.2.0_linux_arm64.zip
-          cp -af $GITHUB_WORKSPACE/tunsafe/files/tunsafe files/etc/init.d/
-          cp -af $GITHUB_WORKSPACE/usque/files/usque files/etc/init.d/
-          chmod +x files/usr/bin/tunsafe files/usr/bin/usque files/etc/init.d/tunsafe files/etc/init.d/usque
-
-          ls -R files/
+          sed -i 's/# CONFIG_ARCH_HISI is not set/CONFIG_ARCH_HISI=y/g' openwrt/.config
+          sed -i 's/# CONFIG_ARCH_LUOFU is not set/CONFIG_ARCH_LUOFU=y/g' openwrt/.config
+          sed -i 's/# CONFIG_ARM is not set/CONFIG_ARM=y/g' openwrt/.config
+          cd openwrt && make defconfig
 
       - name: Show config
-        run: cat ${{ matrix.source.name }}/.config
+        run: cat openwrt/.config
 
       - name: Download
         run: |
-          cd ${{ matrix.source.name }} && make -j $(nproc) download
-      
-      - name: run uboot-airoha patch
-        run: |
-          cd ${{ matrix.source.name }} && make -j $(nproc) package/boot/uboot-airoha/{clean,prepare} V=s
+          cd openwrt && make -j $(nproc) download
 
       - name: target/linux prepare
         run: |
-          #cd ${{ matrix.source.name }} && make -j $(nproc) target/linux/{clean,prepare} V=s
-
-      - name: Build ccache
-        run: |
-          #cd ${{ matrix.source.name }} && make -j $(nproc) tools/ccache/compile V=s
+          #cd openwrt && make -j $(nproc) target/linux/{clean,prepare} V=s
 
       - name: Build
         run: |
-          cd ${{ matrix.source.name }} && make -j $(nproc) V=s
+          cd openwrt && make -j $(nproc) V=s
 
       - name: Upload openwrt firmware
         uses: softprops/action-gh-release@master
         with:
-          tag_name: ${{ matrix.source.tag_prefix }}
-          files: ${{ matrix.source.name }}/bin/targets/airoha/an7581/*
+          tag_name: mr3000d-ci
+          files: openwrt/bin/targets/hisilicon/*
           
