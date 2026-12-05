@@ -41,9 +41,7 @@ jobs:
 
       - name: custom configuration
         run: |
-          sed -i 's/# CONFIG_ARCH_HISI is not set/CONFIG_ARCH_HISI=y/g' openwrt/.config
-          sed -i 's/# CONFIG_ARCH_LUOFU is not set/CONFIG_ARCH_LUOFU=y/g' openwrt/.config
-          sed -i 's/# CONFIG_ARM is not set/CONFIG_ARM=y/g' openwrt/.config
+          sed -i 's/# CONFIG_TARGET_hisilicon is not set/CONFIG_TARGET_hisilicon=y/g' openwrt/.config
           cd openwrt && make defconfig
 
       - name: Show config
