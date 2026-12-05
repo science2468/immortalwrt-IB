@@ -42,6 +42,7 @@ jobs:
       - name: custom configuration
         run: |
           sed -i 's/# CONFIG_TARGET_hisilicon is not set/CONFIG_TARGET_hisilicon=y/g' openwrt/.config
+          sed -i 's/# CONFIG_TARGET_hisilicon_luofu_DEVICE_cudy_wr3000-v2 is not set/CONFIG_TARGET_hisilicon_luofu_DEVICE_cudy_wr3000-v2=y/g' openwrt/.config
           cd openwrt && make defconfig
 
       - name: Show config
